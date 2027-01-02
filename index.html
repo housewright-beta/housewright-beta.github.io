@@ -46,6 +46,7 @@ h2{margin:0 0 12px;font-size:34px;font-weight:400;color:#8f3b37}h3{margin:18px 0
 #loading{position:fixed;inset:0;display:grid;place-items:center;font-size:24px}
 @media(max-width:600px){#panel .shophead h2{font-size:21px}body{font-size:16px}#title{justify-content:flex-end;align-items:center;gap:8px}#slots{gap:7px}.slot button{padding:4px 9px}#face{width:72px;height:72px}#line{font-size:18px}#goal{max-width:calc(100vw - 206px);font-size:15px;padding:7px 10px}#hud{padding:7px 10px}#toast{top:112px}}
 @media(max-width:760px){#design{inset:auto 0 0 0;width:auto;height:56%}#design{height:56dvh}#design header{padding:7px 8px;gap:6px}#design select#where{flex-basis:104px}#design header button{font-size:15px;min-height:38px;padding:4px}#ed{padding:8px 12px}#pl{padding:4px 12px 16px}.tabs{padding:0 8px 7px}.tabs button{font-size:15px;min-height:36px}.stage{padding:6px 12px 0;margin-bottom:4px}#ed h2{font-size:22px}.sw{grid-template-columns:repeat(12,1fr)}#deco{top:auto;bottom:258px}#turnv{top:auto;bottom:310px}}
+@media(pointer:coarse) and (max-height:480px){#deco{top:auto;right:122px;bottom:150px}#turnv{top:auto;right:122px;bottom:202px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 *{font-variant-ligatures:none!important;font-feature-settings:"liga" 0,"clig" 0,"dlig" 0}
 #acct{display:flex;align-items:center;gap:10px;text-shadow:2px 2px #1d2029}#acct span{flex:1;min-width:0}#acct small{display:block;font-size:15px;opacity:.9}#acct>small{flex:1}#acct b{font-weight:400;color:#edb04c}#acct button{flex:none}
@@ -62,13 +63,11 @@ h1{font-size:clamp(52px,7vw,64px)}
 #title{background:linear-gradient(90deg,transparent,rgba(12,15,22,.35))}
 </style></head><body>
 <canvas id="town" aria-hidden="true"></canvas><canvas id="game" aria-label="Game view"></canvas><div id="loading">Opening Berwick...</div>
-<main id="title" hidden><h1>Housewright</h1><p>One house, one year, one town to win over.</p><div id="slots"></div><button data-a="sandbox">Design the house freely</button><button data-a="settings">Settings</button><div id="acct" hidden></div><div id="foot"><button id="fs" type="button" hidden>Full screen</button><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></div></main>
+<main id="title" hidden><h1>Housewright</h1><p>One house, one year, one town to win over.</p><div id="slots"></div><button data-a="sandbox">Design the house freely</button><button data-a="settings">Settings</button><div id="acct" hidden></div><div id="foot"><button id="fs" type="button" data-full hidden>Full screen</button><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></div></main>
 <div id="goal" hidden></div><div id="hud" hidden><div id="date"></div><div id="time"></div><div id="left"></div></div>
 <button id="deco" data-a="decorate" hidden>Decorate</button><button id="turnv" data-a="turnv" hidden>Turn view</button><aside id="design" hidden></aside><div id="why" role="status" hidden></div><div id="prompt" hidden></div><div id="toast" role="status"></div>
 <div id="touch" hidden><div id="pad"><div id="nub"></div></div><button id="act">Use</button><div id="tm"><button data-a="journal">Journal</button><button data-a="pause">Menu</button></div></div>
-<div id="dialog" hidden><canvas id="face" width="56" height="56"></canvas><div id="who"></div><div id="line"></div><div id="more">Next</div><div id="opts"></div></div>
+<div id="dialog" hidden><canvas id="face" width="112" height="112"></canvas><div id="who"></div><div id="line"></div><div id="more">Next</div><div id="opts"></div></div>
 <div id="shade" hidden><div id="panel" role="dialog" aria-modal="true"></div></div>
-<script src="game.c18a13d1a6.js"></script>
-<div id="turn"><div>Turn your phone sideways to play</div><button type="button" onclick="this.parentNode.hidden=true">Play upright anyway</button></div><script>{ const d = document, e = d.documentElement, b = d.getElementById('fs'), on = () => d.fullscreenElement || d.webkitFullscreenElement, can = e.requestFullscreen || e.webkitRequestFullscreen;
-  if (can && !matchMedia('(display-mode:fullscreen)').matches) { b.hidden = false; b.onclick = async () => { try { if (on()) await (d.exitFullscreen || d.webkitExitFullscreen).call(d); else { await can.call(e); await screen.orientation?.lock?.('landscape'); } } catch { } }; for (const n of ['fullscreenchange', 'webkitfullscreenchange']) d.addEventListener(n, () => { b.textContent = on() ? 'Exit full screen' : 'Full screen'; }); } }
-</script></body></html>
+<script src="game.7e444e6d43.js"></script>
+<div id="turn"><div>Turn your phone sideways to play</div><button type="button" onclick="this.parentNode.hidden=true">Play upright anyway</button></div></body></html>
