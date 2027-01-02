@@ -10,8 +10,8 @@
 // A cover:  { key, b: [x0, y0, x1, y1], at(x, y, z, X, Y) => null or { c: color, k: kind of motion, z? } } another ground: beds, paths, water. wet(x, y): nobody walks there
 // Long work is done in small pieces between the pictures, one job after the other, so that running onto new ground stays smooth.
 //   EASY.run(job) waits for its turn, next() goes on after the next picture, turn() only if this picture's share is used up. On a dark screen (MO.rush) there is no need to go easy.
-const EASY = (() => { let end = 0, line = Promise.resolve(), coming = null; const share = () => MO.rush || MO.first?.() ? 30 : MO.short?.() || PLOT.busy ? 7 : 4, late = () => performance.now() >= end;
-  const next = () => coming ||= new Promise(r => { const go = () => { clearTimeout(k); coming = null; end = performance.now() + share(); r(); }; let k = setTimeout(go, document.hidden ? 0 : 120); if (!document.hidden) requestAnimationFrame(() => { clearTimeout(k); k = setTimeout(go, 0); }); });
+const EASY = (() => { let gap = 16, was = 0; /* how long a picture takes here: on a slow machine each one carries more of the work, or the ground would take minutes to come */ let end = 0, line = Promise.resolve(), coming = null; const share = () => MO.rush || MO.first?.() ? 30 : Math.max(MO.short?.() || PLOT.busy ? 7 : 4, Math.min(30, (gap - 20) / 2)), late = () => performance.now() >= end;
+  const next = () => coming ||= new Promise(r => { const go = () => { clearTimeout(k); coming = null; const n = performance.now(); if (n - was < 400) gap += (n - was - gap) / 8; was = n; end = n + share(); r(); }; let k = setTimeout(go, document.hidden ? 0 : 120); if (!document.hidden) requestAnimationFrame(() => { clearTimeout(k); k = setTimeout(go, 0); }); });
   return { next, late, turn: () => late() ? next() : null, own: () => MO.rush && !late() ? null : next(), run: job => { const p = line.then(job); line = p.catch(() => 0); return p; } }; })();
 const PLOT = (() => {
   const G = new Map(), ids = new Map(), CELL = 4, KIND_POND = 13; let things = [], covers = [], dirty = { t: new Set(), h: new Set(), m: 0 }, block = null, ponds = [], rev = 0, working = 0; const blobs = new Map();
