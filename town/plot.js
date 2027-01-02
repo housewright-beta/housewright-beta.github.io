@@ -6,7 +6,7 @@
 //   h      how tall it is, if over 36 it fades when she walks behind it.  lot: [x0, y0, x1, y1] round it where it never fades because she stands at it
 //   cells  [[x, y], ...] places, from its middle, where nobody can walk (4 units apart)
 //   floor  { b: [x0, y0, x1, y1], at(x, y) => null on the ground, 0 where there is no way, or { s, t, r } } steps and decks, from its middle and its z: slope, tread, rise of one step
-//   parts  [{ f: [s, ...], fps }] pictures that follow one another, drawn on top
+//   parts  [{ f: [s, ...], fps }] pictures that follow one another, drawn on top. With swing: seconds instead of fps, the pictures go from one end of a swing to the other, and it slows down at both ends. make(i): draws picture i where f has none yet
 // A cover:  { key, b: [x0, y0, x1, y1], at(x, y, z, X, Y) => null or { c: color, k: kind of motion, z? } } another ground: beds, paths, water. wet(x, y): nobody walks there
 const PLOT = (() => {
   const G = new Map(), ids = new Map(), CELL = 4, KIND_POND = 13; let things = [], covers = [], dirty = { t: new Set(), h: new Set(), m: 0 }, block = null, ponds = [], rev = 0, working = 0; const blobs = new Map();
@@ -60,7 +60,7 @@ const PLOT = (() => {
   function tend() { if (!dirty.t.size && !dirty.h.size && !dirty.m || working) return; const D = dirty; dirty = { t: new Set(), h: new Set(), m: 0 }; working++; Promise.allSettled([again('t', D.t), again('u', D.t), again('h', D.h), D.m ? again('m', new Set(['m'])) : 0, MO.again && MO.again(D)]).finally(() => { working--; for (const t of things) for (const p of t.parts || []) p.hold = p.f.map(() => ({})); touchedRev++; }); }
   let touchedRev = 0;
   async function again(kind, keys) { const S_ = store[kind]; await Promise.all([...keys].map(async k => { const old = S_.get(k); if (!old) return; if (!old.c) { S_.delete(k); return; } const url = kind === 'm' ? 'map4.webp' : `${kind}/${k}.webp`; try { let a = await img(url); if (MO.rest) a = await MO.rest(kind, k, a); a = await one(kind, k, a, img); old.c = a; old.px = null; } catch (e) { S_.delete(k); } })); }
-  let clock = 0; const live = dt => { clock += dt; const L = []; for (const t of things) for (const p of t.parts || []) { const i = fl(clock * (p.fps || 8)) % p.f.length; L.push({ s: p.f[i], x: t.x, y: t.y, z: t.at.z, hold: p.hold[i], near: p.near || 0 }); } return L; };
+  let clock = 0; const live = dt => { clock += dt; const L = []; for (const t of things) for (const p of t.parts || []) { const n = p.f.length, i = p.swing ? Math.round((Math.sin((clock / p.swing + t.x * .013) * 6.2832) * .5 + .5) * (n - 1)) : fl(clock * (p.fps || 8)) % n; L.push({ s: p.f[i] ||= p.make(i), x: t.x, y: t.y, z: t.at.z, hold: p.hold[i], near: p.near || 0 }); } return L; };
   return { set, pair, one, tend, live, stands, get things() { return things; }, get busy() { return working > 0 || dirty.t.size > 0; }, get rev() { return touchedRev; },
     shut: (x, y) => stands(x, y) && Math.abs(P.z - H(x, y)) < 14, nearPond: (x, y) => { let b = null, bd = 900; for (const c of ponds) { if (c.dry) continue; const cx = (c.b[0] + c.b[2]) / 2, cy = (c.b[1] + c.b[3]) / 2, d = Math.hypot(cx - x, cy - y); if (d < bd) { bd = d; b = [cx, cy, (c.b[2] - c.b[0]) / 2, (c.b[3] - c.b[1]) / 2]; } } return b; } };
 })();
